@@ -177,7 +177,7 @@ jobs:
         run: |
           v="$(docker version --format '{{.Server.Version}}')"
           if [ "$v" != 29.4.2 ]; then echo "Docker $v: its own profile allows socketcall"; exit 0; fi
-          sudo curl -fsSL -o /etc/docker/seccomp-29.4.3.json \
+          sudo curl -fsSL --retry 5 --retry-all-errors -o /etc/docker/seccomp-29.4.3.json \
             https://raw.githubusercontent.com/moby/profiles/836ae4d37ef2ec995c77c99fc55f5b5f3af3a897/seccomp/default.json
           echo "536529b665dd0972c37bfb569f5d4ac8a53592e7b00752bc39ff063ca9864c74  /etc/docker/seccomp-29.4.3.json" | sha256sum -c -
           f=/etc/docker/daemon.json
@@ -331,7 +331,7 @@ jobs:
         # old /proc check must pass and this one fail, saying nothing is bound;
         # recreated without it, the server must answer again.
         run: |
-          curl -fsSL -o .ci-seccomp-0.2.2.json \
+          curl -fsSL --retry 5 --retry-all-errors -o .ci-seccomp-0.2.2.json \
             https://raw.githubusercontent.com/moby/profiles/d62da2729e94ffb023ed7c5e215f65a726fafd82/seccomp/default.json
           echo "1a4d017730647621403920d9558aa0152adef04dd89ed7720e4abafa24551999  .ci-seccomp-0.2.2.json" | sha256sum -c -
           jq -e '.syscalls[] | select(.names == ["socketcall"] and .action == "SCMP_ACT_ERRNO" and .errnoRet == 38)' .ci-seccomp-0.2.2.json >/dev/null
